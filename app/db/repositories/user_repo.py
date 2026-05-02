@@ -81,5 +81,16 @@ class UserRepository:
         )
         return list(result.scalars().all())
 
+    async def update_license_url(self, user_id: str, license_url: str) -> User | None:
+        """Update user's license URL."""
+        user = await self.get_by_id(user_id)
+        if not user:
+            return None
+        
+        user.license_url = license_url
+        await self.db.flush()
+        await self.db.refresh(user)
+        return user
+
     
     

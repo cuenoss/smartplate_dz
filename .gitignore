@@ -128,6 +128,16 @@ ENV/
 env.bak/
 venv.bak/
 
+# SQL migration files (temporary)
+*.sql
+
+# Test files (temporary)
+test_*.py
+
+# QR code images
+*.png
+qr_code_*.png
+
 # Spyder project settings
 .spyderproject
 .spyproject

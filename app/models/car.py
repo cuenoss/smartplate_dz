@@ -4,7 +4,7 @@ Car model for SmartPlate vehicle management system.
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import String, Text, Boolean, DateTime, ForeignKey
+from sqlalchemy import String, Text, Boolean, DateTime, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.ext.hybrid import hybrid_property
 
@@ -26,10 +26,23 @@ class Car(Base):
     qr_code: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)  # QR code URL/data
     plate_photo_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # URL to plate photo
     
+    # Vehicle details from purchase form
+    chassis_number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    vehicle_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    vehicle_brand: Mapped[str] = mapped_column(String(100), nullable=False)
+    registration_number: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    fuel_type: Mapped[str] = mapped_column(String(20), nullable=False)  # petrol, diesel, lpg, hybrid
+    vehicle_registration_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # URL to registration document
+    
+    # Purchase information
+    purchase_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    include_smartstick: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    purchase_price: Mapped[int] = mapped_column(Integer, default=2500, nullable=False)  # Price in DZD
+    
     # Document URLs
     assurance_paper_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # URL to assurance paper
-    license_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # URL to driver license
-    
+
+
     # Status and metadata
     status: Mapped[str] = mapped_column(
         String(20), 

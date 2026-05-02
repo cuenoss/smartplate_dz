@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import String, Boolean, DateTime, Enum as SAEnum, func
+from sqlalchemy import String, Boolean, DateTime, Enum as SAEnum, func, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -28,7 +28,6 @@ SIGNUP_ALLOWED_ROLES: tuple[UserRole, ...] = (
     UserRole.SOS,
     UserRole.DEPANAGE,
 )
-
 
 class User(Base):
     __tablename__ = "users"
@@ -56,6 +55,7 @@ class User(Base):
     )
     google_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     profile_picture: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    license_url: Mapped[str | None] = mapped_column(Text, nullable=True)  # URL to driver license
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

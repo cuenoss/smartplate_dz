@@ -5,13 +5,6 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-try:
-    import qrcode
-    from qrcode.constants import ERROR_CORRECT_L
-    QR_CODE_AVAILABLE = True
-except ImportError:
-    QR_CODE_AVAILABLE = False
-
 from fastapi import HTTPException, status
 
 
@@ -19,7 +12,16 @@ class QRCodeService:
     """Service for generating QR codes for license plates."""
     
     def __init__(self):
-        self.qr_available = QR_CODE_AVAILABLE
+        self.qr_available = self._check_qr_availability()
+    
+    def _check_qr_availability(self) -> bool:
+        """Check if qrcode package is available."""
+        try:
+            import qrcode
+            from qrcode.constants import ERROR_CORRECT_L
+            return True
+        except ImportError:
+            return False
     
     def generate_qr_data(self, plate_number: str, car_id: str) -> str:
         """Generate QR code data for a car plate."""
@@ -31,11 +33,16 @@ class QRCodeService:
     
     def generate_qr_code_image(self, data: str, save_path: Optional[str] = None) -> bytes:
         """Generate QR code image as bytes."""
-        if not self.qr_available:
+        # Check availability each time (in case package was installed after startup)
+        if not self._check_qr_availability():
             raise HTTPException(
                 status_code=status.HTTP_501_NOT_IMPLEMENTED,
                 detail="QR code generation not available. Install qrcode package."
             )
+        
+        # Import qrcode here to ensure it's available
+        import qrcode
+        from qrcode.constants import ERROR_CORRECT_L
         
         # Create QR code instance
         qr = qrcode.QRCode(
@@ -73,9 +80,13 @@ class QRCodeService:
         # Generate QR image
         qr_image_bytes = self.generate_qr_code_image(qr_data, save_path)
         
+        # Convert to base64 for API response
+        import base64
+        qr_image_base64 = base64.b64encode(qr_image_bytes).decode('utf-8')
+        
         return {
             "qr_data": qr_data,
-            "qr_image_bytes": qr_image_bytes,
+            "qr_image_base64": qr_image_base64,
             "plate_number": plate_number,
             "car_id": car_id,
             "generated_at": datetime.utcnow(),
@@ -90,9 +101,13 @@ class QRCodeService:
         # Generate QR image
         qr_image_bytes = self.generate_qr_code_image(qr_data, save_path)
         
+        # Convert to base64 for API response
+        import base64
+        qr_image_base64 = base64.b64encode(qr_image_bytes).decode('utf-8')
+        
         return {
             "qr_data": qr_data,
-            "qr_image_bytes": qr_image_bytes,
+            "qr_image_base64": qr_image_base64,
             "user_id": user_id,
             "generated_at": datetime.utcnow(),
             "image_format": "PNG"

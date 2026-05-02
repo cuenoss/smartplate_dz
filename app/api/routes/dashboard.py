@@ -98,7 +98,7 @@ async def get_qr_code_image(
     try:
         qr_package = qr_service.generate_plate_qr_code(car.plate_number, car.id)
         return {
-            "qr_image_base64": qr_package["qr_image_bytes"].hex(),
+            "qr_image_base64": qr_package["qr_image_base64"],
             "qr_data": qr_package["qr_data"],
             "plate_number": car.plate_number,
             "format": qr_package["image_format"]
